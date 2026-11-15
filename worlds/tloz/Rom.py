@@ -30,6 +30,9 @@ middle_shop_slots = 0x0629
 right_shop_slots = 0x062A
 take_any_caves_checked = 0x0678
 q2_patch_table_offset = 0x1815F + header_length
+q2_patch_table_length = 8
+cave_data_location_start = 0x18480 + header_length
+overworld_data_location_start = 0x18680 + header_length
 first_quest_dungeon_items_early = 0x18900 + header_length
 first_quest_dungeon_items_late = 0x18C00 + header_length
 second_quest_dungeon_items_early = 0x18F00 + header_length
@@ -188,11 +191,24 @@ class TLOZPatchExtension(APPatchExtension):
 
     @staticmethod
     def write_entrances(rom_data, entrance_randomizer_set):
-        from worlds.tloz import cave_data_location_start
         warp_caves = []
+        q2_patch_idx = 0
         for entrance, data in entrance_randomizer_set.items():
             entrance_offset = int(entrance[7:], 16)
-            entrance_name = data
+            # If there is no destination on this screen, ensure to mask the quest secret
+            if data[0] == None:
+                ow_data = rom_data[overworld_data_location_start + entrance_offset]
+                rom_data[overworld_data_location_start + entrance_offset] = ow_data & 0b01111111
+            if data[1] == None:
+                ow_data = rom_data[overworld_data_location_start + entrance_offset]
+                rom_data[overworld_data_location_start + entrance_offset] = ow_data & 0b10111111
+
+            if data[0] != None:
+                entrance_name = data[0]
+            elif data[1] != None:
+                entrance_name = data[1]
+            else:
+                continue
             entrance_flag = cave_type_flags[entrance_name]
             original_data = rom_data[cave_data_location_start + entrance_offset]
             original_data = original_data & 0b00000011
@@ -208,9 +224,21 @@ class TLOZPatchExtension(APPatchExtension):
                 rom_data[magical_sword_grave_location_byte] = entrance_offset
             if entrance_name == "Letter Cave":
                 rom_data[letter_cave_location_byte] = entrance_offset
+
+            if data[0] == None or data[1] == None or data[0] == data[1]:
+                continue
+            # These entrances have different destinations in the first and second quest
+            entrance_name = data[1]
+            entrance_flag = cave_type_flags[entrance_name]
+            original_data = rom_data[cave_data_location_start + entrance_offset]
+            original_data = original_data & 0b00000011
+            new_data = entrance_flag | original_data
+            rom_data[q2_patch_table_offset + q2_patch_idx] = entrance_offset
+            rom_data[q2_patch_table_offset + q2_patch_table_length + q2_patch_idx] = new_data
+
         for i, cave in enumerate(warp_caves):
             rom_data[warp_cave_offset + i] = cave
-            print(hex(cave))
+        
         return rom_data
 
     @staticmethod

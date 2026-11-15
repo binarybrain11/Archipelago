@@ -333,7 +333,7 @@ class TLoZWorld(World):
                 placement_dict[location.name + " Classification"] = location.item.classification
         entrance_randomizer_set = {}
         for screen, data in self.entrance_randomizer_set.items():
-            entrance_randomizer_set[screen] = data[1]
+            entrance_randomizer_set[screen] = zip(data[1][1], data[2][1])
         placement_dict["entrance_randomizer_set"] = entrance_randomizer_set
         return placement_dict
 

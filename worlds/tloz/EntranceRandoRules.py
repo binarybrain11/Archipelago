@@ -158,8 +158,6 @@ overworld_entrances_data = {
 
 }
 
-q2_patch_table_offset = 0x1815F + 0x10
-
 q1_dungeon_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[1][1] != None and data[1][1][:6] == "Level " ]
 q2_dungeon_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[2][1] != None and data[2][1][:6] == "Level " ]
 
