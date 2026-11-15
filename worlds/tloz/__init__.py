@@ -14,9 +14,9 @@ from typing import NamedTuple, Union, Dict, Any
 from BaseClasses import Item, Location, Region, Entrance, MultiWorld, ItemClassification, Tutorial
 from .ItemPool import generate_itempool, starting_weapons, dangerous_weapon_locations
 from .Items import item_table, item_prices, item_game_ids
-from .Locations import location_table, level_locations, major_locations, shop_locations, all_level_locations, \
-    standard_level_locations, shop_price_location_ids, secret_money_ids, location_ids, food_locations, \
-    take_any_locations, sword_cave_locations, shop_categories, cave_data_location_start
+from .Locations import location_table, level_locations, q2_level_locations, major_locations, shop_locations, \
+    all_level_locations, standard_level_locations, shop_price_location_ids, secret_money_ids, location_ids, \
+    food_locations, take_any_locations, sword_cave_locations, shop_categories, cave_data_location_start
 from .Options import TlozOptions
 from .Rom import get_base_rom_path, first_quest_dungeon_items_early, first_quest_dungeon_items_late, \
     cave_type_flags, warp_cave_offset, starting_sword_cave_location_byte, white_sword_pond_location_byte, \
@@ -93,7 +93,7 @@ class TLoZWorld(World):
             "Arrow", "Silver Arrow"
         }
     }
-    q2_item_name_groups = {"Q2 " + group: { "Q2 " + i for i in items } for group, items in item_name_groups.items()}
+    q2_item_name_groups = {"Q2 " + group: { "Q2 " + i for i in items } for group, items in q1_item_name_groups.items()}
     item_name_groups = {**q1_item_name_groups,**q2_item_name_groups}
 
     location_name_groups = {

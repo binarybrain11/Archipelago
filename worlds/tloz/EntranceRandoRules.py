@@ -58,127 +58,138 @@ def has_anything(state: CollectionState, player: int, quest: int):
 
 # Each tuple is the access rule and location or region behind the entrance.
 # The first tuple is for the first quest and the second tuple for the second quest
+
+# Tuple contains three values: (access_rule, first_quest_data, second_quest_data) 
+# Quest data contains two values: (uses_secret, destination)
+# The access_rule is applied to all locations in a destination if "uses_secret"
+# is True, otherwise it uses has_anything. 
 overworld_entrances_data = {
-    "Screen 00": (None,                                         (has_bombs, "Level 9")),
-    "Screen 01": ((has_bombs, "Door Repair"),                   (has_bombs, "Door Repair")),
-    "Screen 02": (None,                                         (has_bombs, "Potion Shop")),
-    "Screen 03": ((has_bombs, "Door Repair"),                   (has_bombs, "Door Repair")),
-    "Screen 04": ((has_anything, "Potion Shop"),                (has_anything, "Potion Shop")),
-    "Screen 05": ((has_bombs, "Level 9"),                       None),
-    "Screen 06": (None,                                         (has_recorder, "Take Any Item")),
-    "Screen 07": ((has_bombs, "Door Repair"),                   (has_bombs, "Door Repair")),
-    "Screen 09": (None,                                         (has_power_bracelet, "Magical Sword Grave")),
-    "Screen 0A": ((has_anything, "White Sword Pond"),           (has_anything, "White Sword Pond")),
-    "Screen 0B": ((has_anything, "Level 5"),                    None),
-    "Screen 0C": ((has_anything, "Candle Shop"),                (has_anything, "Candle Shop")),
-    "Screen 0D": ((has_bombs, "Potion Shop"),                   (has_bombs, "Potion Shop")),
-    "Screen 0E": ((has_anything, "Letter Cave"),                (has_anything, "Shield Shop")),
-    "Screen 0F": ((has_anything, "Secret Money Large"),         (has_anything, "Blue Ring Shop")),
-    "Screen 10": ((has_bombs, "Money Making Game"),             (has_bombs, "Money Making Game")),
-    "Screen 11": (None,                                         (has_power_bracelet, "Letter Cave")),
-    "Screen 12": ((has_bombs, "Shield Shop"),                   (has_bombs, "Shield Shop")),
-    "Screen 13": ((has_bombs, "Secret Money Medium"),           (has_bombs, "Secret Money Medium")),
-    "Screen 14": ((has_bombs, "Door Repair"),                   (has_bombs, "Door Repair")),
-    "Screen 15": (None,                                         (has_bombs, "Shield Shop")),
-    "Screen 16": ((has_bombs, "Money Making Game"),             (has_bombs, "Money Making Game")),
-    "Screen 18": (None,                                         (has_stepladder, "Potion Shop")),
-    "Screen 19": (None,                                         (has_stepladder, "Level 8")),
-    "Screen 1A": ((has_anything, "Go Up The Mountain Hint"),    (has_anything, "Go Up The Mountain Hint")),
-    "Screen 1B": (None,                                         (has_anything, "Level 4")),
-    "Screen 1C": ((has_anything, "Secret Is In Tree Hint"),     (has_anything, "Secret Is In Tree Hint")),
-    "Screen 1D": ((has_power_bracelet, "Warp Cave"),            (has_power_bracelet, "Warp Cave")),
-    "Screen 1E": ((has_bombs, "Door Repair"),                   (has_bombs, "Door Repair")),
-    "Screen 1F": ((has_anything, "Money Making Game"),          (has_anything, "Money Making Game")),
-    "Screen 20": (None,                                         (has_anything, "Take Any Item")),
-    "Screen 21": ((has_anything, "Magical Sword Grave"),        None),
-    "Screen 22": ((has_anything, "Level 6"),                    (has_anything, "Secret Money Medium")),
-    "Screen 23": ((has_power_bracelet, "Warp Cave"),            (has_power_bracelet, "Warp Cave")),
-    "Screen 25": ((has_anything, "Arrow Shop"),                 (has_anything, "Arrow Shop")),
-    "Screen 26": ((has_bombs, "Shield Shop"),                   (has_bombs, "Shield Shop")),
-    "Screen 27": ((has_bombs, "Potion Shop"),                   None),
-    "Screen 28": ((has_candle, "Secret Money Medium"),          (has_candle, "Secret Money Medium")),
-    "Screen 29": (None,                                         (has_recorder, "Potion Shop")),
-    "Screen 2B": (None,                                         (has_recorder, "Secret Money Small")),
-    "Screen 2C": ((has_bombs, "Take Any Item"),                 None),
-    "Screen 2D": ((has_bombs, "Secret Money Medium"),           (has_bombs, "Secret Money Medium")),
-    "Screen 2F": ((has_raft, "Take Any Item"),                  (has_raft, "Take Any Item")),
-    "Screen 30": (None,                                         (has_recorder, "Level 6")),
-    "Screen 33": ((has_bombs, "Potion Shop"),                   (has_bombs, "Potion Shop")),
-    "Screen 34": ((has_anything, "Blue Ring Shop"),             (has_anything, "Level 2")),
-    "Screen 37": ((has_anything, "Level 1"),                    (has_anything, "Level 1")),
-    "Screen 3A": (None,                                         (has_recorder, "Take Any Item")),
-    "Screen 3C": ((has_anything, "Level 2"),                    (has_recorder, "Level 3")),
-    "Screen 3D": ((has_anything, "Secret Money Medium"),        (has_anything, "Secret Money Medium")),
-    "Screen 42": ((has_recorder, "Level 7"),                    None),
-    "Screen 44": ((has_anything, "Arrow Shop"),                 (has_anything, "Arrow Shop")),
-    "Screen 45": ((has_raft, "Level 4"),                        (has_raft, "Level 5")),
-    "Screen 46": ((has_candle, "Shield Shop"),                  (has_candle, "Shield Shop")),
-    "Screen 47": ((has_candle, "Take Any Item"),                None),
-    "Screen 48": ((has_candle, "Secret Money Medium"),          (has_candle, "Secret Money Medium")),
-    "Screen 49": ((has_power_bracelet, "Warp Cave"),            (has_power_bracelet, "Warp Cave")),
-    "Screen 4A": ((has_anything, "Arrow Shop"),                 (has_anything, "Arrow Shop")),
-    "Screen 4B": ((has_candle, "Potion Shop"),                  (has_candle, "Potion Shop")),
-    "Screen 4D": ((has_candle, "Shield Shop"),                  (has_candle, "Shield Shop")),
-    "Screen 4E": ((has_anything, "Secret Money Small"),         (has_anything, "Secret Money Small")),
-    "Screen 51": ((has_candle, "Secret Money Small"),           (has_candle, "Secret Money Small")),
-    "Screen 53": (None,                                         (has_candle, "Secret Money Large")),
-    "Screen 56": ((has_candle, "Secret Money Small"),           (has_candle, "Secret Money Small")),
-    "Screen 58": (None,                                         (has_candle, "Secret Money Medium")),
-    "Screen 5B": ((has_candle, "Secret Money Small"),           (has_candle, "Secret Money Small")),
-    "Screen 5E": ((has_anything, "Candle Shop"),                (has_anything, "Candle Shop")),
-    "Screen 60": (None,                                         (has_candle, "Money Making Game")),
-    "Screen 62": ((has_candle, "Secret Money Large"),           None),
-    "Screen 63": ((has_candle, "Door Repair"),                  (has_candle, "Door Repair")),
-    "Screen 64": ((has_anything, "Potion Shop"),                (has_anything, "Potion Shop")),
-    "Screen 66": ((has_anything, "Candle Shop"),                (has_anything, "Candle Shop")),
-    "Screen 67": ((has_bombs, "Secret Money Medium"),           None),
-    "Screen 68": ((has_candle, "Door Repair"),                  (has_candle, "Door Repair")),
-    "Screen 6A": ((has_candle, "Door Repair"),                  (has_candle, "Door Repair")),
-    "Screen 6B": ((has_candle, "Secret Money Large"),           None),
-    "Screen 6C": (None,                                         (has_candle, "Level 7")),
-    "Screen 6D": ((has_candle, "Level 8"),                      None),
-    "Screen 6F": ((has_anything, "Arrow Shop"),                 (has_anything, "Arrow Shop")),
-    "Screen 70": ((has_anything, "Lost Woods Hint"),            (has_anything, "Lost Woods Hint")),
-    "Screen 71": ((has_bombs, "Secret Money Medium"),           None),
-    "Screen 72": (None,                                         (has_candle, "Door Repair")),
-    "Screen 74": ((has_anything, "Level 3"),                    (has_anything, "Shield Shop")),
-    "Screen 75": ((has_anything, "Old Man Grave Hint"),         (has_anything, "Old Man Grave Hint")),
-    "Screen 76": ((has_bombs, "Money Making Game"),             (has_bombs, "Money Making Game")),
-    "Screen 77": ((has_anything, "Starting Sword Cave"),        (has_anything, "Starting Sword Cave")),
-    "Screen 78": ((has_candle, "Potion Shop"),                  (has_candle, "Potion Shop")),
-    "Screen 79": ((has_power_bracelet, "Warp Cave"),            (has_power_bracelet, "Warp Cave")),
-    "Screen 7B": ((has_bombs, "Take Any Item"),                 None),
-    "Screen 7C": ((has_bombs, "Money Making Game"),             (has_bombs, "Money Making Game")),
-    "Screen 7D": ((has_bombs, "Door Repair"),                   (has_bombs, "Door Repair"))
+    "Screen 00": (has_bombs,            (False, None),                      (True, "Level 9")),
+    "Screen 01": (has_bombs,            (True, "Door Repair"),              (True, "Door Repair")),
+    "Screen 02": (has_bombs,            (False, None),                      (True, "Potion Shop")),
+    "Screen 03": (has_bombs,            (True, "Door Repair"),              (True, "Door Repair")),
+    "Screen 04": (has_anything,         (True, "Potion Shop"),              (True, "Potion Shop")),
+    "Screen 05": (has_bombs,            (True, "Level 9"),                  (False, None)),
+    "Screen 06": (has_recorder,         (False, None),                      (True, "Take Any Item")),
+    "Screen 07": (has_bombs,            (True, "Door Repair"),              (True, "Door Repair")),
+    "Screen 09": (has_power_bracelet,   (False, None),                      (True, "Magical Sword Grave")),
+    "Screen 0A": (has_anything,         (False, "White Sword Pond"),        (False, "White Sword Pond")),
+    "Screen 0B": (has_anything,         (False, "Level 5"),                 (False, None)),
+    "Screen 0C": (has_anything,         (False, "Candle Shop"),             (False, "Candle Shop")),
+    "Screen 0D": (has_bombs,            (True, "Potion Shop"),              (True, "Potion Shop")),
+    "Screen 0E": (has_anything,         (False, "Letter Cave"),             (False, "Shield Shop")),
+    "Screen 0F": (has_anything,			(False, "Secret Money Large"),      (False, "Blue Ring Shop")),
+    "Screen 10": (has_bombs,			(True, "Money Making Game"),        (True, "Money Making Game")),
+    "Screen 11": (has_power_bracelet,   (False, None),                      (True, "Letter Cave")),
+    "Screen 12": (has_bombs,			(True, "Shield Shop"),              (True, "Shield Shop")),
+    "Screen 13": (has_bombs,			(True, "Secret Money Medium"),      (True, "Secret Money Medium")),
+    "Screen 14": (has_bombs,			(True, "Door Repair"),              (True, "Door Repair")),
+    "Screen 15": (has_bombs,			(False, None),                      (True, "Shield Shop")),
+    "Screen 16": (has_bombs,			(True, "Money Making Game"),        (True, "Money Making Game")),
+    "Screen 18": (has_stepladder,       (False, None),                      (True, "Potion Shop")),
+    "Screen 19": (has_stepladder,       (False, None),                      (True, "Level 8")),
+    "Screen 1A": (has_anything,			(False, "Go Up The Mountain Hint"), (False, "Go Up The Mountain Hint")),
+    "Screen 1B": (has_anything,			(False, None),                      (True, "Level 4")),
+    "Screen 1C": (has_anything,			(False, "Secret Is In Tree Hint"),  (False, "Secret Is In Tree Hint")),
+    "Screen 1D": (has_power_bracelet,   (True, "Warp Cave"),            	(True, "Warp Cave")),
+    "Screen 1E": (has_bombs,			(True, "Door Repair"),          	(True, "Door Repair")),
+    "Screen 1F": (has_anything,			(False, "Money Making Game"),   	(False, "Money Making Game")),
+    "Screen 20": (has_anything,			(False, None),                  	(True, "Take Any Item")),
+    "Screen 21": (has_anything,			(True, "Magical Sword Grave"),  	(False, None)),
+    "Screen 22": (has_anything,			(False, "Level 6"),             	(False, "Secret Money Medium")),
+    "Screen 23": (has_power_bracelet,   (True, "Warp Cave"),            	(True, "Warp Cave")),
+    "Screen 25": (has_anything,			(False, "Arrow Shop"),          	(False, "Arrow Shop")),
+    "Screen 26": (has_bombs,			(True, "Shield Shop"),          	(True, "Shield Shop")),
+    "Screen 27": (has_bombs,			(True, "Potion Shop"),          	(False, None)),
+    "Screen 28": (has_candle,			(True, "Secret Money Medium"),  	(True, "Secret Money Medium")),
+    "Screen 29": (has_recorder,         (False, None),                  	(True, "Potion Shop")),
+    "Screen 2B": (has_recorder,			(False, None),                  	(True, "Secret Money Small")),
+    "Screen 2C": (has_bombs,			(True, "Take Any Item"),        	(False, None)),
+    "Screen 2D": (has_bombs,			(True, "Secret Money Medium"),  	(True, "Secret Money Medium")),
+    "Screen 2F": (has_raft,				(True, "Take Any Item"),        	(True, "Take Any Item")),
+    "Screen 30": (has_recorder,			(False, None),                  	(True, "Level 6")),
+    "Screen 33": (has_bombs,			(True, "Potion Shop"),          	(True, "Potion Shop")),
+    "Screen 34": (has_anything,			(False, "Blue Ring Shop"),      	(False, "Level 2")),
+    "Screen 37": (has_anything,			(False, "Level 1"),             	(False, "Level 1")),
+    "Screen 3A": (has_recorder,			(False, None),                  	(True, "Take Any Item")),
+    "Screen 3C": (has_recorder,			(False,	"Level 2"),             	(True, "Level 3")),
+    "Screen 3D": (has_anything,			(False, "Secret Money Medium"), 	(False, "Secret Money Medium")),
+    "Screen 42": (has_recorder,			(True, "Level 7"),              	(False, None)),
+    "Screen 44": (has_anything,			(False, "Arrow Shop"),          	(False, "Arrow Shop")),
+    "Screen 45": (has_raft,				(True, "Level 4"),              	(True, "Level 5")),
+    "Screen 46": (has_candle,			(True, "Shield Shop"),          	(True, "Shield Shop")),
+    "Screen 47": (has_candle,			(True, "Take Any Item"),        	(False, None)),
+    "Screen 48": (has_candle,			(True, "Secret Money Medium"),  	(True, "Secret Money Medium")),
+    "Screen 49": (has_power_bracelet,   (True, "Warp Cave"),            	(True, "Warp Cave")),
+    "Screen 4A": (has_anything,			(False, "Arrow Shop"),          	(False, "Arrow Shop")),
+    "Screen 4B": (has_candle,			(True, "Potion Shop"),          	(True, "Potion Shop")),
+    "Screen 4D": (has_candle,			(True, "Shield Shop"),          	(True, "Shield Shop")),
+    "Screen 4E": (has_anything,			(False, "Secret Money Small"),  	(False, "Secret Money Small")),
+    "Screen 51": (has_candle,			(True, "Secret Money Small"),   	(True, "Secret Money Small")),
+    "Screen 53": (has_candle,			(False, None),                  	(True, "Secret Money Large")),
+    "Screen 56": (has_candle,			(True, "Secret Money Small"),   	(True, "Secret Money Small")),
+    "Screen 58": (has_candle,			(False, None),                  	(True, "Secret Money Medium")),
+    "Screen 5B": (has_candle,			(True, "Secret Money Small"),   	(True, "Secret Money Small")),
+    "Screen 5E": (has_anything,			(False, "Candle Shop"),         	(False, "Candle Shop")),
+    "Screen 60": (has_candle,			(False, None),                  	(True, "Money Making Game")),
+    "Screen 62": (has_candle,			(True, "Secret Money Large"),   	(False, None)),
+    "Screen 63": (has_candle,			(True, "Door Repair"),          	(True, "Door Repair")),
+    "Screen 64": (has_anything,			(False, "Potion Shop"),         	(False, "Potion Shop")),
+    "Screen 66": (has_anything,			(False, "Candle Shop"),         	(False, "Candle Shop")),
+    "Screen 67": (has_bombs,			(True, "Secret Money Medium"),  	(False, None)),
+    "Screen 68": (has_candle,			(True, "Door Repair"),          	(True, "Door Repair")),
+    "Screen 6A": (has_candle,			(True, "Door Repair"),          	(True, "Door Repair")),
+    "Screen 6B": (has_candle,			(True, "Secret Money Large"),   	(False, None)),
+    "Screen 6C": (has_candle,			(False, None),                  	(True, "Level 7")),
+    "Screen 6D": (has_candle,			(True, "Level 8"),              	(False, None)),
+    "Screen 6F": (has_anything,			(False, "Arrow Shop"),          	(False, "Arrow Shop")),
+    "Screen 70": (has_anything,			(False, "Lost Woods Hint"),     	(False, "Lost Woods Hint")),
+    "Screen 71": (has_bombs,			(True, "Secret Money Medium"),  	(False, None)),
+    "Screen 72": (has_candle,			(False, None),                  	(True, "Door Repair")),
+    "Screen 74": (has_anything,			(False, "Level 3"),             	(False, "Shield Shop")),
+    "Screen 75": (has_anything,			(False, "Old Man Grave Hint"),  	(False, "Old Man Grave Hint")),
+    "Screen 76": (has_bombs,			(True, "Money Making Game"),    	(True, "Money Making Game")),
+    "Screen 77": (has_anything,			(False, "Starting Sword Cave"), 	(False, "Starting Sword Cave")),
+    "Screen 78": (has_candle,			(True, "Potion Shop"),          	(True, "Potion Shop")),
+    "Screen 79": (has_power_bracelet,   (True, "Warp Cave"),            	(True, "Warp Cave")),
+    "Screen 7B": (has_bombs,			(True, "Take Any Item"),        	(False, None)),
+    "Screen 7C": (has_bombs,			(True, "Money Making Game"),    	(True, "Money Making Game")),
+    "Screen 7D": (has_bombs,			(True, "Door Repair"),          	(True, "Door Repair"))
 
 }
 
-dungeon_entrances = [
-    "Screen 37", "Screen 3C", "Screen 74", "Screen 45", "Screen 0B", "Screen 22", "Screen 42", "Screen 6D", "Screen 05"
-]
+q2_patch_table_offset = 0x1815F + 0x10
 
-major_entrances = [  # Dungeon entrances, major item locations, take any caves.
-    *dungeon_entrances, "Screen 0A", "Screen 0E", "Screen 21", "Screen 77",
-    "Screen 47", "Screen 2C", "Screen 2F", "Screen 7B"
+q1_dungeon_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[1][1] != None and data[1][1][:6] == "Level " ]
+q2_dungeon_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[2][1] != None and data[2][1][:6] == "Level " ]
+
+major_destinations = [
+    "Starting Sword Cave",
+    "White Sword Pond",
+    "Magical Sword Grave",
+    "Take Any Item",
+    "Letter Cave",
+]
+q1_major_entrances = [  
+    *q1_dungeon_entrances, 
+    *[ screen for screen, data in overworld_entrances_data.items() if data[1][1] != None and data[1][1] in major_destinations ]
+]
+q2_major_entrances = [  
+    *q2_dungeon_entrances, 
+    *[ screen for screen, data in overworld_entrances_data.items() if data[2][1] != None and data[2][1] in major_destinations ]
 ]
 
 warp_caves = [
     "Screen 1D", "Screen 23", "Screen 49", "Screen 79"
 ]
 
-open_entrances = [
-    "Screen 04", "Screen 0A", "Screen 0B", "Screen 0C", "Screen 0E", "Screen 0F", "Screen 1A", "Screen 1C", "Screen 1F",
-    "Screen 20", "Screen 22", "Screen 25", "Screen 34", "Screen 37", "Screen 3C", "Screen 3D", "Screen 44", "Screen 4A",
-    "Screen 4E", "Screen 5E", "Screen 64", "Screen 66", "Screen 6F", "Screen 70", "Screen 74", "Screen 75", "Screen 77"
-]
-
-q2_open_entrances = [
-    "Screen 04", "Screen 0A", "Screen 0C", "Screen 0E", "Screen 0F", "Screen 1A", "Screen 1B", "Screen 1C", "Screen 1F",
-    "Screen 21", "Screen 22", "Screen 25", "Screen 34", "Screen 37", "Screen 3D", "Screen 44", "Screen 4A",
-    "Screen 4E", "Screen 5E", "Screen 64", "Screen 66", "Screen 6F", "Screen 70", "Screen 74", "Screen 75", "Screen 77"
-]
+# Locations where the access rule is has_anything, or it doesn't use the secret (the access rule is for the other quest)
+q1_open_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[1][1] != None and (data[0] == has_anything or data[1][0] == False) ]
+q2_open_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[2][1] != None and (data[0] == has_anything or data[2][0] == False) ]
 
 all_entrances = overworld_entrances_data.keys()
+q1_all_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[1][1] != None ]
+q2_all_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[2][1] != None ]
 
 overworld_regions = {  # These are not AP Regions (tm). They're for regional entrance shuffle.
     "Death Mountain West": ["Screen 01", "Screen 02", "Screen 03", "Screen 04", "Screen 05", "Screen 07", "Screen 10",
@@ -206,52 +217,113 @@ def should_shuffle_warp_cave(screen, world: World):
     else:
         return True
 
-def create_entrance_randomizer_set(world: World):
+def compare_lists(a: list, b: list):
+    a = sorted(a)
+    b = sorted(b)
+    only_a, only_b, both = [], [], []
+    i,j = 0,0
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            both.append(a[i])
+            i += 1
+            j += 1
+        elif a[i] > b[j]:
+            only_b.append(b[j])
+            j += 1
+        else:
+            only_a.append(a[i])
+            i += 1
+    if i < len(a):
+        only_a.extend(a[i:])
+    if j < len(b):
+        only_b.extend(b[j:])
+    return only_a, only_b, both
+
+# There are two ways to shuffle with the second quest. The first is to shuffle
+# the first quest, then use those results for shared second quest entrances and
+# then shuffle the entrances that are only in the second quest. The second is by
+# shuffling both independently, including the "None" entrances, then for
+# mismatched major entrances (an entrance where the first and second quest
+# destinations are different and have checks) we either swap with minor
+# entrances and use the Q2 patch table, or swap with "None" and set the "ignore
+# secret" bit on the entrance table. This second method can result in second
+# quest entrances showing up in the first quest, and vice versa!
+# def create_entrance_randomizer_set(world: World):
+def create_entrance_randomizer_set():
     overworld_entrances = deepcopy(overworld_entrances_data)
     screens = []
     destinations = []
-    shuffled_entrances = []
+    q1_shuffled_entrances = []
+    q2_shuffled_entrances = []
+    '''
     if world.options.EntranceShuffle == option_off:
         return overworld_entrances
     elif world.options.EntranceShuffle == option_dungeons:
-        shuffled_entrances = [*dungeon_entrances]
+        q1_shuffled_entrances = q1_dungeon_entrances
+        q2_shuffled_entrances = q2_dungeon_entrances
     elif world.options.EntranceShuffle == option_major:
-        shuffled_entrances = [*major_entrances]
+        q1_shuffled_entrances = [*q1_major_entrances]
+        q2_shuffled_entrances = [*q2_major_entrances]
     elif world.options.EntranceShuffle == option_open:
-        shuffled_entrances = [*open_entrances]
+        q1_shuffled_entrances = [*q1_open_entrances]
+        q2_shuffled_entrances = [*q2_open_entrances]
     elif world.options.EntranceShuffle == option_major_open:
-        shuffled_entrances = list({*major_entrances, *open_entrances})
+        q1_shuffled_entrances = list({*q1_major_entrances, *q1_open_entrances})
+        q2_shuffled_entrances = list({*q2_major_entrances, *q2_open_entrances})
     elif world.options.EntranceShuffle == option_all:
-        shuffled_entrances = [*all_entrances]
-    if world.options.RandomizeWarpCaves == True:
-        shuffled_entrances.extend(warp_caves)
-    shuffled_entrances = sorted(shuffled_entrances)
-    screens = [screen for screen in overworld_entrances.keys()
-                   if screen in shuffled_entrances and should_shuffle_warp_cave(screen, world)]
-    destinations = [data[1] for screen, data in overworld_entrances.items()
-                    if screen in shuffled_entrances and should_shuffle_warp_cave(screen, world)]
+        q1_shuffled_entrances = [*q1_all_entrances]
+        q2_shuffled_entrances = [*q2_all_entrances]
 
-    world.random.shuffle(screens)
-    world.random.shuffle(destinations)
-    new_destinations = {screen[0]: screen[1] for screen in zip(screens, destinations)}
-    for screen, destination in new_destinations.items():
-        overworld_entrances[screen] = (overworld_entrances[screen][0], destination)
-    starting_sword_cave = [screen for screen, dest in overworld_entrances.items() if dest[1] == "Starting Sword Cave"][0]
-    blue_ring_shop = [screen for screen, dest in overworld_entrances.items() if dest[1] == "Blue Ring Shop"][0]
+    if world.options.RandomizeWarpCaves != True:
+        q1_shuffled_entrances = [screen for screen in q1_shuffled_entrances if screen != "Warp Cave"]
+        q2_shuffled_entrances = [screen for screen in q2_shuffled_entrances if screen != "Warp Cave"]
+    '''
+    q1_shuffled_entrances = [*q1_major_entrances]
+    q2_shuffled_entrances = [*q2_major_entrances]
 
-    def is_shuffle_okay():
-        return starting_sword_cave in open_entrances and blue_ring_shop in open_entrances
+    q1_destinations = [overworld_entrances_data[screen][1][1] for screen in q1_shuffled_entrances]
+    q2_destinations = [overworld_entrances_data[screen][2][1] for screen in q2_shuffled_entrances]
 
-    if is_open_cave_shuffled(world.options.EntranceShuffle.value):
-        while not is_shuffle_okay():
-            world.random.shuffle(screens)
-            world.random.shuffle(destinations)
-            new_destinations = {screen[0]: screen[1] for screen in zip(screens, destinations)}
-            for screen, destination in new_destinations.items():
-                overworld_entrances[screen] = (overworld_entrances[screen][0], destination)
-            starting_sword_cave = [screen for screen, dest in overworld_entrances.items() if dest[1] == "Starting Sword Cave"][0]
-            blue_ring_shop = [screen for screen, dest in overworld_entrances.items() if dest[1] == "Blue Ring Shop"][0]
+    q1_shuffle_mappings = {}
+    world.random.shuffle(q1_destinations)
+    q1_shuffle_mappings = {q1_shuffled_entrances[i]: q1_destinations[i] for i in range(len(q1_shuffled_entrances))}
 
-    return overworld_entrances
+    # Ensure that these particular destinations are in open entrances
+    for destination in ["Starting Sword Cave", "Blue Ring Shop"]:
+        screen = [screen for screen, dest in q1_shuffle_mappings.items() if dest == destination]
+        if len(screen) > 0 and screen[0] not in q1_open_entrances:
+            screen = screen[0]
+            new_screen = world.random.choice(q1_open_entrances)
+            q1_shuffle_mappings[screen] = q1_shuffle_mappings[new_screen]
+            q1_shuffle_mappings[new_screen] = destination
+
+    # Copy the mappings from q1 where the screens are shared
+    q2_shuffle_mappings = { screen: q1_shuffle_mappings[screen] for screen in q2_shuffled_entrances if screen in q1_shuffle_mappings }
+    # Filter out entrances and destinations that are already placed
+    q2_shuffled_entrances = [screen for screen in q2_shuffled_entrances if screen not in q2_shuffle_mappings]
+    q2_placed_destinations = [dest for _, dest in q2_shuffle_mappings.items()]
+    # q2_to_unmap would contain destinations that are placed but aren't in the second quest or are duped. This should always be empty, but shouldn't cause problems if it's not empty
+    q2_destinations, q2_to_unmap, _ = compare_lists(q2_destinations, q2_placed_destinations)
+
+    world.random.shuffle(q2_destinations)
+    q2_shuffle_mappings = {q2_shuffled_entrances[i]: q2_destinations[i] for i in range(len(q2_shuffled_entrances))}
+
+    # Ensure that these particular destinations are in open entrances
+    # This block should be redundant for the second quest
+    for destination in ["Starting Sword Cave", "Blue Ring Shop"]:
+        screen = [screen for screen, dest in q2_shuffle_mappings.items() if dest == destination]
+        if len(screen) > 0 and screen[0] not in q2_open_entrances:
+            screen = screen[0]
+            new_screen = world.random.choice(q2_open_entrances)
+            q2_shuffle_mappings[screen] = q2_shuffle_mappings[new_screen]
+            q2_shuffle_mappings[new_screen] = destination
+
+    # Place final mappings
+    for screen, destination in q1_shuffle_mappings:
+        overworld_entrances_data[screen][1][1] = destination
+    for screen, destination in q2_shuffle_mappings:
+        overworld_entrances_data[screen][2][1] = destination
+
+    return overworld_entrances_data
 
 
