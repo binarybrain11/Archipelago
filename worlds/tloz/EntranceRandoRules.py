@@ -13,9 +13,9 @@ option_all = 5
 
 def has_bombs(state: CollectionState, player: int, quest: int):
 	if (quest == 1):
-		return state.has("weapons", player)
+		return state.has_group("weapons", player)
 	else:
-		return state.has("Q2 weapons", player)
+		return state.has_group("Q2 weapons", player)
 
 def has_candle(state: CollectionState, player: int, quest: int):
 	if (quest == 1):
@@ -186,8 +186,9 @@ q1_open_entrances = [ screen for screen, data in overworld_entrances_data.items(
 q2_open_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[2][1] != None and (data[0] == has_anything or data[2][0] == False) ]
 
 all_entrances = overworld_entrances_data.keys()
-q1_all_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[1][1] != None ]
-q2_all_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[2][1] != None ]
+# Exclude warp caves since they are a different setting
+q1_all_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[1][1] != None and data[1][1] != "Warp Caves" ]
+q2_all_entrances = [ screen for screen, data in overworld_entrances_data.items() if data[2][1] != None and data[1][1] != "Warp Caves" ]
 
 overworld_regions = {  # These are not AP Regions (tm). They're for regional entrance shuffle.
     "Death Mountain West": ["Screen 01", "Screen 02", "Screen 03", "Screen 04", "Screen 05", "Screen 07", "Screen 10",
@@ -253,7 +254,6 @@ def create_entrance_randomizer_set():
     destinations = []
     q1_shuffled_entrances = []
     q2_shuffled_entrances = []
-    '''
     if world.options.EntranceShuffle == option_off:
         return overworld_entrances
     elif world.options.EntranceShuffle == option_dungeons:
@@ -272,12 +272,9 @@ def create_entrance_randomizer_set():
         q1_shuffled_entrances = [*q1_all_entrances]
         q2_shuffled_entrances = [*q2_all_entrances]
 
-    if world.options.RandomizeWarpCaves != True:
-        q1_shuffled_entrances = [screen for screen in q1_shuffled_entrances if screen != "Warp Cave"]
-        q2_shuffled_entrances = [screen for screen in q2_shuffled_entrances if screen != "Warp Cave"]
-    '''
-    q1_shuffled_entrances = [*q1_major_entrances]
-    q2_shuffled_entrances = [*q2_major_entrances]
+    if world.options.RandomizeWarpCaves:
+        q1_shuffled_entrances.extend(warp_caves)
+        q2_shuffled_entrances.extend(warp_caves)
 
     q1_destinations = [overworld_entrances_data[screen][1][1] for screen in q1_shuffled_entrances]
     q2_destinations = [overworld_entrances_data[screen][2][1] for screen in q2_shuffled_entrances]

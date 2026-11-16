@@ -266,6 +266,22 @@ gleeok_locations = [
         "Q2 Level 7 Boss", "Q2 Level 7 Triforce",
 ]
 
+digdogger_locations = [
+    "Level 5 Boss", "Level 5 Triforce", "Level 7 Bomb Drop (Digdogger)",
+    "Q2 Level 4 Boss", "Q2 Level 4 Triforce", "Q2 Level 8 Rupee Drop (Digdogger)",
+]
+
+# We assume in Rules that all dungeon locations after the vanilla dungeon where
+# we pick up the stepladder will require the stepladder, so those locations are
+# omitted here. For example, Level 5 Triforce requires a ladder, but Level 5 is
+# after Level 4, so it's ommitted (this does mean for example that Level 5 Key
+# Drop (Pols Voice Entrance) requires the ladder in rando logic)
+stepladder_locations = ["Ocean Heart Container", "Level 4 Triforce", "Level 4 Boss", "Level 4 Map", "Level 4 Key Drop (Keese North)",
+    "Q2 Ocean Heart Container", "Q2 Level 6 Compass", "Q2 Level 6 Map", "Q2 Level 6 Boss", "Q2 Level 6 Triforce", 
+    "Q2 Level 6 Key Drop (Wizzrobes South Island)", "Q2 Level 6 Key Drop (Wizzrobes North Island)", "Q2 Level 6 Bomb Drop (Wizzrobes North)", 
+    "Q2 Level 6 Rupee Drop (Gleeok)",
+]
+
 floor_location_game_offsets_early = {
     "Level 1 Item (Bow)": 0x7F,
     "Level 1 Item (Boomerang)": 0x44,
@@ -609,7 +625,13 @@ overworld_locations = [
     "Ocean Heart Container"
 ]
 
-cave_data_location_start = 0x18490
+# These locations are shared between the first and second quest, so the
+# randomizer should try to put the same item here in both quests. Non-local
+# items can be different items
+quest_shared_locations = [
+    *major_locations,
+    *shop_locations,
+]
 
 underworld1_locations = [*floor_location_game_offsets_early.keys()]
 

@@ -244,7 +244,7 @@ class TLOZPatchExtension(APPatchExtension):
     @staticmethod
     def apply_randomizer(caller, rom, placement_file):
         from worlds.tloz import (shop_price_location_ids, shop_locations, item_game_ids, location_ids,
-                                 item_prices, secret_money_ids)
+                                 item_prices, secret_money_ids, quest_shared_locations)
         placements: dict[str, any] = json.loads(caller.get_file(placement_file))
         with open(get_base_rom_path(), 'rb') as rom:
             rom_data = TLOZPatchExtension.apply_base_patch(rom)
@@ -276,20 +276,12 @@ class TLOZPatchExtension(APPatchExtension):
 
             if item in item_game_ids:
                 item_id = item_game_ids[item]
-            elif ("Q2 " + item) in item_game_ids:
-                item_id = item_game_ids["Q2 " + item]
+            elif item[:3] == "Q2 " and item[3:] in item_game_ids:
+                item_id = item_game_ids[item[3:]]
             else:
                 # Error instead of ignore?
                 continue
 
-            # These locations only have one copy of the item data between the
-            # first and second quest, so we only overwrite that data for first
-            # quest. We can still distinguish them at runtime with the client
-            # and can use post_fill logic to try and keep the item placements
-            # aligned e.g. make sure the left arrow shop item is the same kind
-            # of item so the sprites and shop cost makes sense
-            if location[:3] == "Q2 " and (location[3:] in shop_locations or location[3:] in major_locations):
-                continue
             location_id = location_ids[location]
 
             # Shop prices need to be set
