@@ -37,7 +37,7 @@ class TLOZClient(BizHawkClient):
         self.base_guard_list = [(Rom.game_mode, [0x05], self.wram)] # 0x05 is normal gameplay in overworld or dungeon
         self.guard_list = [(Rom.game_mode, [0x05], self.wram)]
         self.take_any_item_ids = None
-
+        self.current_quest = None
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
         try:
@@ -74,18 +74,22 @@ class TLOZClient(BizHawkClient):
             return
         try:
             if self.major_location_offsets is None:
-                location_offsets = await self.read_rom(ctx, Rom.major_offsets_location, 4)
+                location_offsets = await self.read_rom(ctx, Rom.major_offsets_location, 8)
                 self.major_location_offsets = deepcopy(Locations.major_location_offsets)
                 self.major_location_offsets["Starting Sword Cave"] = location_offsets[0]
                 self.major_location_offsets["White Sword Pond"] = location_offsets[1]
                 self.major_location_offsets["Magical Sword Grave"] = location_offsets[2]
                 self.major_location_offsets["Letter Cave"] = location_offsets[3]
+                self.major_location_offsets["Q2 Starting Sword Cave"] = location_offsets[4]
+                self.major_location_offsets["Q2 White Sword Pond"] = location_offsets[5]
+                self.major_location_offsets["Q2 Magical Sword Grave"] = location_offsets[6]
+                self.major_location_offsets["Q2 Letter Cave"] = location_offsets[7]
             if self.take_any_item_ids is None:
                 from . import TLoZWorld
-                self.take_any_item_ids = {}
-                self.take_any_item_ids["Left"] = TLoZWorld.location_name_to_id["Take Any Item Left"]
-                self.take_any_item_ids["Middle"] = TLoZWorld.location_name_to_id["Take Any Item Middle"]
-                self.take_any_item_ids["Right"] = TLoZWorld.location_name_to_id["Take Any Item Right"]
+                self.take_any_item_ids = {
+                    **{ loc: TLOZWorld.location_name_to_id[loc] for loc in TLOZWorld.location_name_groups["Take Any"].items() },
+                    **{ "Q2 " + loc: TLOZWorld.location_name_to_id[loc] for loc in TLOZWorld.location_name_groups["Take Any"].items() },
+                }
             self.guard_list = [*self.base_guard_list]
             await self.check_game_mode(ctx)
             await self.location_check(ctx)
@@ -112,6 +116,20 @@ class TLOZClient(BizHawkClient):
             await ctx.handle_deathlink_state(currently_dead,
                                              ctx.player_names[ctx.slot] + " ran out of hearts." if ctx.slot else "")
 
+        # Sync the current quest into the guard list. If there are any issues
+        # reading the current quest, set up the guard list to always fail until next iteration 
+        # so we can trust and use self.current_quest
+        current_slot = await self.read_ram_value(ctx, Rom.current_save_slot)
+        if current_slot is None:
+            self.guard_list.append((Rom.game_mode, [0x00], self.wram))
+        current_quest = await self.read_ram_value(ctx, Rom.save_slot_table + current_slot)
+        if current_quest is None:
+            self.guard_list.append((Rom.game_mode, [0x00], self.wram))
+        else:
+            self.guard_list.append((Rom.current_save_slot, current_slot, self.wram))
+            self.guard_list.append((Rom.save_slot_table + current_slot, current_quest, self.wram))
+            self.current_quest = current_quest + 1 # Add 1 for readability (i.e. quest == 2)
+
     async def location_check(self, ctx: "BizHawkClientContext"):
         locations_checked = []
         overworld_data = await self.read_ram_values_guarded(ctx, Rom.overworld_status_block, 0x80)
@@ -121,13 +139,15 @@ class TLOZClient(BizHawkClient):
             return
         for location, index in self.major_location_offsets.items():
             if (overworld_data[index] & 0x10) > 0:
-                locations_checked.append(Locations.location_table[location])
-        for location, index in Locations.floor_location_game_offsets_early.items():
+                locations_checked.append(Locations.location_table[self.get_name(location)])
+        locs = Locations.q2_floor_location_game_offsets_early if self.current_quest == 2 else Locations.floor_location_game_offsets_early
+        for location, index in locs:
             if (underworld_early_data[index] & 0x10) > 0:
-                locations_checked.append(Locations.location_table[location])
-        for location, index in Locations.floor_location_game_offsets_late.items():
+                locations_checked.append(Locations.location_table[self.get_name(location)])
+        locs = Locations.q2_floor_location_game_offsets_late if self.current_quest == 2 else Locations.floor_location_game_offsets_late
+        for location, index in locs:
             if (underworld_late_data[index] & 0x10) > 0:
-                locations_checked.append(Locations.location_table[location])
+                locations_checked.append(Locations.location_table[self.get_name(location)])
 
         left_shop_slots = await self.read_ram_value_guarded(ctx, Rom.left_shop_slots)
         middle_shop_slots = await self.read_ram_value_guarded(ctx, Rom.middle_shop_slots)
@@ -135,32 +155,32 @@ class TLOZClient(BizHawkClient):
         if left_shop_slots is None or middle_shop_slots is None or right_shop_slots is None:
             return
         shop_slots = {"Left": left_shop_slots, "Middle": middle_shop_slots, "Right": right_shop_slots}
+        quest = "Q2 " if self.current_quest == 2 else ""
         for name, shop in shop_slots.items():
             if shop & Rom.arrow_shop > 0:
-                locations_checked.append(Locations.location_table[f"Arrow Shop Item {name}"])
+                locations_checked.append(Locations.location_table[f"{quest}Arrow Shop Item {name}"])
             if shop & Rom.candle_shop > 0:
-                locations_checked.append(Locations.location_table[f"Candle Shop Item {name}"])
+                locations_checked.append(Locations.location_table[f"{quest}Candle Shop Item {name}"])
             if shop & Rom.shield_shop > 0:
-                locations_checked.append(Locations.location_table[f"Shield Shop Item {name}"])
+                locations_checked.append(Locations.location_table[f"{quest}Shield Shop Item {name}"])
             if shop & Rom.ring_shop > 0:
-                locations_checked.append(Locations.location_table[f"Blue Ring Shop Item {name}"])
+                locations_checked.append(Locations.location_table[f"{quest}Blue Ring Shop Item {name}"])
             if shop & Rom.potion_shop > 0:
-                locations_checked.append(Locations.location_table[f"Potion Shop Item {name}"])
+                locations_checked.append(Locations.location_table[f"{quest}Potion Shop Item {name}"])
             if shop & Rom.take_any > 0:
-                locations_checked.append(Locations.location_table[f"Take Any Item {name}"])
+                locations_checked.append(Locations.location_table[f"{quest}Take Any Item {name}"])
+
+        # When all caves are checked, ensure that all locations are checked (in
+        # case the player selects the same item in every cave)
         take_any_caves_checked = await self.read_ram_value_guarded(ctx, Rom.take_any_caves_checked)
         if take_any_caves_checked is None:
             return
         if take_any_caves_checked >= 4:
-            if self.take_any_item_ids["Left"] not in ctx.checked_locations:
-                locations_checked.append(Locations.location_table[f"Take Any Item Left"])
-                self.bonus_items.append(ctx.slot_data["TakeAnyLeft"])
-            if self.take_any_item_ids["Middle"] not in ctx.checked_locations:
-                locations_checked.append(Locations.location_table[f"Take Any Item Middle"])
-                self.bonus_items.append(ctx.slot_data["TakeAnyMiddle"])
-            if self.take_any_item_ids["Right"] not in ctx.checked_locations:
-                locations_checked.append(Locations.location_table[f"Take Any Item Right"])
-                self.bonus_items.append(ctx.slot_data["TakeAnyRight"])
+            for loc, item_code in ctx.slot_data[self.current_quest]:
+                if self.take_any_item_ids[loc] not in ctx.check_locations:
+                    locations_checked.append(Locations.location_table[loc])
+                    if item_code > -1:
+                        self.bonus_items.append(item_code)
 
         found_locations = await ctx.check_locations(locations_checked)
         for location in found_locations:
@@ -413,6 +433,14 @@ class TLOZClient(BizHawkClient):
             await ctx.handle_deathlink_state(True, "")
         return
 
+    # Helper to get the name of an item or location depending on which quest
+    # we're in
+    async def get_name(self, name):
+        # It's difficult to track when names are shared or unique, so this is
+        # designed to accept any name, even Q2 locations or items 
+        if self.current_quest == 2 and name[:3] != "Q2 ":
+            return "Q2 " + name
+        return name
 
     async def read_ram_value(self, ctx, location):
         return (await bizhawk.read(ctx.bizhawk_ctx, [(location, 1, self.wram)]))[0][0]

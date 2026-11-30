@@ -7,7 +7,6 @@ from pkgutil import get_data
 import bsdiff4
 
 import Utils
-from BaseClasses import ItemClassification
 from worlds.Files import APDeltaPatch, APProcedurePatch, APTokenMixin, APPatchExtension
 
 NA10CHECKSUM = '337bd6f1a1163df31bf2633665589ab0'
@@ -38,8 +37,10 @@ first_quest_dungeon_items_late = 0x18C00 + header_length
 second_quest_dungeon_items_early = 0x18F00 + header_length
 second_quest_dungeon_items_late = 0x19200 + header_length
 game_mode = 0x12
+current_save_slot = 0x16
 fill_hearts = 0x63
 death_mode_counter = 0xE5
+save_slot_table = 0x062D
 items_obtained_low = 0x0677
 items_obtained_high = 0x067B
 sword = 0x0657

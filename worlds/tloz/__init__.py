@@ -451,34 +451,23 @@ class TLoZWorld(World):
         return self.random.choice(self.filler_items)
 
     def fill_slot_data(self) -> Dict[str, Any]:
+        slot_data = { 1: {}, 2: {} }
         if self.options.ExpandedPool:
-            take_any_left = self.multiworld.get_location("Take Any Item Left", self.player).item
-            take_any_middle = self.multiworld.get_location("Take Any Item Middle", self.player).item
-            take_any_right = self.multiworld.get_location("Take Any Item Right", self.player).item
-            if take_any_left.player == self.player:
-                take_any_left = take_any_left.code
-            else:
-                take_any_left = -1
-            if take_any_middle.player == self.player:
-                take_any_middle = take_any_middle.code
-            else:
-                take_any_middle = -1
-            if take_any_right.player == self.player:
-                take_any_right = take_any_right.code
-            else:
-                take_any_right = -1
+            quests = [1]
+            if self.options.SecondQuestShuffle:
+                quests.append(2)
+            # Load slot data with local Take Any Item locations so we can grant
+            # those items when all Take Any Item locations are checked
+            for quest in quests:
+                for position in ["Left", "Middle", "Right"]:
+                    prefix = "Q2 " if quests == 2 else ""
+                    loc = f"{prefix}Take Any Item {position}"
+                    item = self.multiworld.get_location(loc, self.player).item
+                    if take_any_left.player == self.player:
+                        slot_data[quest][loc] = item.code
+                    else:
+                        slot_data[quest][loc] = -1
 
-            slot_data = {
-                "TakeAnyLeft": take_any_left,
-                "TakeAnyMiddle": take_any_middle,
-                "TakeAnyRight": take_any_right
-            }
-        else:
-            slot_data = {
-                "TakeAnyLeft": -1,
-                "TakeAnyMiddle": -1,
-                "TakeAnyRight": -1
-            }
         return slot_data
 
     def extend_hint_information(self, hint_data: Dict[int, Dict[int, str]]):
