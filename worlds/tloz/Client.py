@@ -219,7 +219,7 @@ class TLOZClient(BizHawkClient):
         for shop_category, shops in Locations.shop_categories.items():
             bit = Rom.shop_correspondance[shop_category]
             for shop in shops:
-                shop_id = Locations.location_table[shop] + base_id
+                shop_id = Locations.location_table[self.get_name(shop)] + base_id
                 if shop_id in ctx.checked_locations:
                     if "Left" in shop:
                         left_shop_slots = left_shop_slots | bit
@@ -229,7 +229,7 @@ class TLOZClient(BizHawkClient):
                         right_shop_slots = right_shop_slots | bit
         bit = Rom.take_any
         for slot in Locations.take_any_locations:
-            slot_id = Locations.location_table[slot] + base_id
+            slot_id = Locations.location_table[self.get_name(slot)] + base_id
             if slot_id in ctx.checked_locations:
                 if "Left" in slot:
                     left_shop_slots = left_shop_slots | bit
@@ -251,8 +251,20 @@ class TLOZClient(BizHawkClient):
         await self.write(ctx, write_list)
 
     async def write_item(self, ctx, item_name, write_list: list[tuple[int, list[int], str]]):
+        # If this item isn't for the current quest, skip it. The items received counter is reset when the Second Quest starts so the
+        # items_received will be re-evaluated and appropriate items granted.  This should also handle two saves side-by-side on separate quests
+        # since the saves will keep track of their own counters so both will evaluate all new items
+        item_quest = 2 if item_name[:3] == "Q2 " else 1
+        if item_quest != self.current_quest:
+            await self.write(ctx, write_list)
+            # Notate that no item was written for bonus items to track properly
+            return False
+        # Now that we've confirmed the item is for this quest, remove the quest
+        # info from the name so the rest of the logic is identical between quests
+        item_name = item_name[3:] if item_quest == 2 else item_name
+
         item_game_id = Items.item_game_ids[item_name]
-        if item_name == "Bomb":
+        if item_name[-4:] == "Bomb":
             item_game_id = 0x29 # Hack to allow bombs to be shown being lifted.
         lift_write = (Rom.item_to_lift, [item_game_id], self.wram)
         timer_write = (Rom.item_lift_timer, [128], self.wram) # 128 frames of lifting an item
