@@ -13,7 +13,7 @@ def set_rules(tloz_world: "TLoZWorld"):
     options = tloz_world.options
 
     if options.SecondQuestShuffle:
-        tloz_world.multiworld.completion_condition[player] = lambda state: state.has("Rescued Zelda again!", player)
+        tloz_world.multiworld.completion_condition[player] = lambda state: state.has("Rescued Zelda!", player) and state.has("Rescued Zelda again!", player)
     else:
         tloz_world.multiworld.completion_condition[player] = lambda state: state.has("Rescued Zelda!", player)
     ganon = tloz_world.multiworld.get_location("Ganon", player)
@@ -108,7 +108,7 @@ def set_rules(tloz_world: "TLoZWorld"):
             # Everything from 5 on up has gaps (7 on up in Q2)
             if (quest == 1 and 4 <= i) or (quest == 2 and 6 <= i):
                 add_rule(tloz_world.get_location(location.name),
-                        lambda state: state.has_group(pre + "Stepladder", player))
+                        lambda state: state.has(pre + "Stepladder", player))
 
             if location in gohma_locations:
                 add_rule(tloz_world.get_location(location),
@@ -126,6 +126,11 @@ def set_rules(tloz_world: "TLoZWorld"):
                 add_rule(tloz_world.get_location(location),
                         lambda state: state.has(pre + "Stepladder", player))
 
+        for location in tloz_world.levels[quest][9].locations:
+            add_rule(tloz_world.get_location(location.name),
+                    lambda state: state.has(pre + "Triforce Fragment", player, 8) and
+                                state.has_group(pre + "swords", player))
+
     # No requiring anything in a shop until we can farm for money
     for location in shop_locations:
         add_rule(tloz_world.get_location(location),
@@ -133,11 +138,6 @@ def set_rules(tloz_world: "TLoZWorld"):
         if options.SecondQuestShuffle:
             add_rule(tloz_world.get_location("Q2 " + location),
                     lambda state: state.has_group("Q2 weapons", player))
-
-    for location in tloz_world.levels[9].locations:
-        add_rule(tloz_world.get_location(location.name),
-                 lambda state: state.has("Triforce Fragment", player, 8) and
-                               state.has_group("swords", player))
 
     # Yes we are looping this range again for Triforce locations. No I can't add it to the boss event loop
     for level in range(1, 9):
@@ -161,5 +161,3 @@ def set_rules(tloz_world: "TLoZWorld"):
              lambda state: state.has("Letter", player))
     add_rule(tloz_world.get_location("Potion Shop Item Right"),
              lambda state: state.has("Letter", player))
-
-    tloz_world.multiworld.completion_condition[player] = lambda state: state.has("Rescued Zelda!", player)

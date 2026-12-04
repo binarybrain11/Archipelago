@@ -115,6 +115,7 @@ class DeathLink(Choice):
 class TlozOptions(PerGameCommonOptions):
     ExpandedPool: ExpandedPool
     TriforceLocations: TriforceLocations
+    SecondQuestShuffle: SecondQuestShuffle
     StartingPosition: StartingPosition
     WeaponLogic: WeaponLogic
     DefenseLogic: DefenseLogic

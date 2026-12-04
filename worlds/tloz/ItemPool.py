@@ -1,7 +1,7 @@
 from collections import Counter
 
 from BaseClasses import ItemClassification
-from .Locations import level_locations, all_level_locations, standard_level_locations, shop_locations
+from .Locations import level_locations, all_level_locations, q2_level_locations, q2_all_level_locations, standard_level_locations, q2_standard_level_locations, shop_locations, quest_shared_locations
 from .Options import TriforceLocations, StartingPosition, is_open_cave_shuffled, EntranceShuffle, SecondQuestShuffle
 
 # Swords are in starting_weapons
@@ -43,6 +43,12 @@ major_dungeon_items = {
 }
 q2_major_dungeon_items = {"Q2 " + item: count for item, count in major_dungeon_items.items()}
 
+# NOTE that world.fill_hook requires that there are at either the same number of
+# each type of item in the first and second quest, OR that there are at least
+# len(Locations.quest_shared_locations) number of that item in both quests. This
+# way, as the fill_hook is filling those quest_shared_locations, it is
+# guaranteed to find the second quest item after the first quest is placed (and
+# vice versa)
 minor_dungeon_items = {
     "Bomb": 23,
     "Small Key": 44,
@@ -54,10 +60,14 @@ q2_minor_dungeon_items = {
     "Q2 Small Key": 26,
     "Q2 Five Rupees": 16
 }
+min_dungeon_items = min(min([c for _, c in minor_dungeon_items.items()]), min([c for _, c in q2_minor_dungeon_items.items()]))
+assert(len(quest_shared_locations) < min_dungeon_items,
+f"Not enough items to support the shared locations! {len(quest_shared_locations)} < {min_dungeon_items}")
 
 take_any_items = {
     "Heart Container": 4
 }
+q2_take_any_items = {"Q2 " + item: count for item, count in take_any_items.items()}
 
 # Map/Compasses: 18
 # Reasoning: Adding some variety to the vanilla game.
@@ -78,6 +88,12 @@ basic_pool.update(overworld_items)
 basic_pool.update(shop_items)
 basic_pool.update(major_dungeon_items)
 basic_pool.update(map_compass_replacements)
+
+q2_basic_pool = Counter()
+q2_basic_pool.update(q2_overworld_items)
+q2_basic_pool.update(q2_shop_items)
+q2_basic_pool.update(q2_major_dungeon_items)
+q2_basic_pool.update(q2_map_compass_replacements)
 
 starting_weapons = ["Sword", "White Sword", "Magical Sword", "Magical Rod", "Red Candle"]
 starting_weapon_locations = ["Starting Sword Cave", "Letter Cave", "Armos Knights"]
@@ -120,6 +136,7 @@ def get_pool_core(world):
 
     # Starting Weapon
     start_weapon_locations = starting_weapon_locations.copy()
+    q2_start_weapon_locations = q2_starting_weapon_locations.copy()
     final_starting_weapons = [weapon for weapon in starting_weapons
                               if weapon not in world.options.non_local_items and weapon not in guaranteed_shop_items]
     if not final_starting_weapons:
@@ -142,9 +159,11 @@ def get_pool_core(world):
                 for location in q2_dangerous_weapon_locations:
                     if world.options.ExpandedPool or "Drop" not in location:
                         q2_start_weapon_locations.append(location)
-            placed_items[random.choice(q2_start_weapon_locations)] = starting_weapon
+            placed_items[random.choice(q2_start_weapon_locations)] = "Q2 " + starting_weapon
     else:
         pool.append(starting_weapon)
+        if world.options.SecondQuestShuffle:
+            pool.append("Q2 " + starting_weapon)
     for other_weapons in final_starting_weapons:
         if other_weapons != starting_weapon:
             pool.append(other_weapons)
@@ -177,22 +196,22 @@ def get_pool_core(world):
                 placed_items[q2_possible_level_locations.pop(random.randint(0, len(q2_possible_level_locations) - 1))] = "Q2 " + fragment
         else:
             pool.append(fragment)
+            if world.options.SecondQuestShuffle:
+                pool.append("Q2 " + fragment)
 
     # Finish Pool
-    final_pool = basic_pool
+    final_pool = Counter()
+    final_pool.update(basic_pool)
     if world.options.ExpandedPool:
-        final_pool = Counter()
-        final_pool.update(basic_pool)
         final_pool.update(minor_items)
         final_pool.update(take_any_items)
-        final_pool["Five Rupees"] -= 1
+        # final_pool["Five Rupees"] -= 1
     if world.options.SecondQuestShuffle:
-        final_pool.update(q2_major_dungeon_items)
+        final_pool.update(q2_basic_pool)
         if world.options.ExpandedPool:
             final_pool.update(q2_minor_dungeon_items)
-        final_pool.update(q2_map_compass_replacements)
-        final_pool.update(q2_overworld_items)
-        final_pool.update(q2_shop_items)
+            final_pool.update(q2_take_any_items)
+            # final_pool["Q2 Five Rupees"] -= 1
 
     # Starting weapon possibilities have already been bounced out of the pool if they're in a shop.
     guaranteed_shop_items_dict = {item: 1 for item in guaranteed_shop_items if item not in starting_weapons}

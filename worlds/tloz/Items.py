@@ -47,6 +47,7 @@ item_table: Dict[str, ItemData] = {
     "Clock": ItemData(131, filler),
     "Fairy": ItemData(132, filler)
 }
+item_table.update({f"Q2 {item}": ItemData(data.code + len(item_table), data.classification) for item, data in item_table.items()})
 
 item_game_ids = {
     "Bomb": 0x00,

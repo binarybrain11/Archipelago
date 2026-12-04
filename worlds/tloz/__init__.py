@@ -17,16 +17,16 @@ from .ItemPool import generate_itempool, starting_weapons, dangerous_weapon_loca
 from .Items import item_table, item_prices, item_game_ids
 from .Locations import location_table, level_locations, q2_level_locations, major_locations, shop_locations, \
     all_level_locations, standard_level_locations, shop_price_location_ids, secret_money_ids, location_ids, \
-    food_locations, take_any_locations, sword_cave_locations, shop_categories, cave_data_location_start, quest_shared_locations
+    food_locations, take_any_locations, sword_cave_locations, shop_categories, quest_shared_locations, overworld_locations
 from .Options import TlozOptions
 from .Rom import get_base_rom_path, first_quest_dungeon_items_early, first_quest_dungeon_items_late, \
     cave_type_flags, warp_cave_offset, starting_sword_cave_location_byte, white_sword_pond_location_byte, \
-    magical_sword_grave_location_byte, letter_cave_location_byte, TLOZProcedurePatch
+    magical_sword_grave_location_byte, letter_cave_location_byte, TLOZProcedurePatch, cave_data_location_start
 from .Rules import set_rules
 from .Client import TLOZClient
 from .EntranceRandoRules import create_entrance_randomizer_set, has_anything
 from worlds.AutoWorld import World, WebWorld
-from worlds.generic.Rules import add_rule
+from worlds.generic.Rules import add_rule, add_item_rule
 
 
 class TLoZSettings(settings.Group):
@@ -153,6 +153,11 @@ class TLoZWorld(World):
 
     def create_location(self, name, id, parent, event=False):
         return_location = TLoZLocation(self.player, name, id, parent)
+        # Ensure that any local items are from this quest!
+        quest = 2 if name[:3] == "Q2 " else 1
+        add_item_rule(return_location, 
+            lambda item, quest=quest: item.player != self.player or quest == (2 if item.name[:3] == "Q2 " else 1)
+            )
         return return_location
 
     def create_regions(self):
@@ -175,9 +180,9 @@ class TLoZWorld(World):
             take_any_rules = set()
             for screen, entrance in self.entrance_randomizer_set.items():
                 if "Take Any Item" == entrance[quest][1]:
-                    entrando_rule = entrance_data[0] if entrance_data[quest][0] else has_anything
+                    entrando_rule = entrance[0] if entrance[quest][0] else has_anything
                     take_any_rules.add(entrando_rule)
-            take_any_rule = lambda state, rules=take_any_rules: False not in [rule(state, self.player) for rule in rules]
+            take_any_rule = lambda state, player, quest, rules=take_any_rules: False not in [rule(state, player, quest) for rule in rules]
 
             for screen, entrance in self.entrance_randomizer_set.items():
                 if quest == 2 and not self.options.SecondQuestShuffle:
@@ -199,39 +204,40 @@ class TLoZWorld(World):
                 # These destinations have a simple region with one entrance
                 if destination in overworld_locations:
                     region = Region(destination_name, self.player, self.multiworld)
+                    region.locations.append(
+                        self.create_location(destination_name, 
+                            self.location_name_to_id[destination_name], region))
                 else:
                     # These caves have more than one entrance. Initialize the region once
                     if destination_name not in shared_regions:
-                        shared_regions[destination_name] = Region(destination_name, self.player, self.multiworld)
-                        # Attach all of the locations to the region
-                        for shared_location in shared_locations[destination]:
-                            shared_location_name = shared_location if quest == 1 else "Q2 " + shared_location
-                            shared_regions[destination_name].locations.append(
-                                self.create_location(shared_location_name, 
-                                    # These locations only have one spot in the ROM for the first and second quest, 
-                                    # so we use the same id for different shared_location_names. The Client can 
-                                    # distinguish these locations at runtime
-                                    self.location_name_to_id[location], region))
+                        region = Region(destination_name, self.player, self.multiworld)
+                        shared_regions[destination_name] = region
+                        if destination in shared_locations:
+                            # Attach all of the locations to the region
+                            for shared_location in shared_locations[destination]:
+                                shared_location_name = shared_location if quest == 1 else "Q2 " + shared_location
+                                shared_regions[destination_name].locations.append(
+                                    self.create_location(shared_location_name, 
+                                        self.location_name_to_id[shared_location_name], region))
                     region = shared_regions[destination_name]
 
                 if "Take Any Item" == destination:
                     entrando_rule = take_any_rule
                 else:
                     # if the entrance doesn't utilize the secret, then don't use the entrance access rule
-                    entrando_rule = entrance_data[0] if entrance_data[quest][0] else has_anything
+                    entrando_rule = entrance[0] if entrance[quest][0] else has_anything
+
                 self.overworlds[quest].connect(region, 
                     f"{overworld_name} to {screen}", 
-                    lambda state, rule=entrando_rule: rule(state, self.player))
-                region.locations.append(
-                    self.create_location(location, self.location_name_to_id[location], region))
+                    lambda state, rule=entrando_rule, quest=quest: rule(state, self.player, quest))
 
         # Tidy up some locations not included in entrando
         for location in [ "Armos Knights", "Ocean Heart Container"]:
             self.overworlds[1].locations.append(
-                self.create_location(location, self.location_name_to_id[location], self.overworlds[0]))
-            if SecondQuestShuffle:
+                self.create_location(location, self.location_name_to_id[location], self.overworlds[1]))
+            if self.options.SecondQuestShuffle:
                 self.overworlds[2].locations.append(
-                    self.create_location("Q2 " + location, self.location_name_to_id[location], self.overworlds[1]))
+                    self.create_location("Q2 " + location, self.location_name_to_id["Q2 " + location], self.overworlds[2]))
 
 
         ganon = self.create_location("Ganon", None, self.multiworld.get_region("Level 9", self.player))
@@ -240,7 +246,7 @@ class TLoZWorld(World):
         zelda.show_in_spoiler = False
         self.levels[1][9].locations.append(ganon)
         self.levels[1][9].locations.append(zelda)
-        menu.connect(self.overworlds[0], "Begin Game")
+        menu.connect(self.overworlds[1], "Begin Game")
 
         if self.options.SecondQuestShuffle:
             q2_ganon = self.create_location("Q2 Ganon", None, self.multiworld.get_region("Q2 Level 9", self.player))
@@ -249,8 +255,8 @@ class TLoZWorld(World):
             q2_zelda.show_in_spoiler = False
             self.levels[2][9].locations.append(q2_ganon)
             self.levels[2][9].locations.append(q2_zelda)
-            menu.connect(self.overworlds[1], "Q2 Begin Game",
-                lambda state: state.has("Rescued Zelda!", player))
+            menu.connect(self.overworlds[2], "Q2 Begin Game",
+                lambda state: True or state.has("Rescued Zelda!", self.player))
 
         self.multiworld.regions.append(menu)
         self.multiworld.regions.extend(self.overworlds[1:])
@@ -263,7 +269,7 @@ class TLoZWorld(World):
         # Here we expect level_name to match regex /^(Q2 )?Level \d$/
         level_num = int(level_name[-1:])
         level = Region(level_name, self.player, self.multiworld)
-        self.levels[quest][level_num]
+        self.levels[quest][level_num] = level
         new_entrance = Entrance(self.player, level_name, self.overworlds[quest])
         # if the entrance doesn't utilize the secret, then don't use the entrance access rule
         entrando_rule = entrance_data[0] if entrance_data[quest][0] else has_anything
@@ -271,7 +277,7 @@ class TLoZWorld(World):
         self.overworlds[quest].connect(
             level,
             f"{level_name} Entrance at {screen}",
-            lambda state, rule=entrando_rule: rule(state, self.player))
+            lambda state, rule=entrando_rule, quest=quest: rule(state, self.player, quest))
 
         location_list = level_locations if quest == 1 else q2_level_locations
         for location in location_list[level_num - 1]:
@@ -335,6 +341,7 @@ class TLoZWorld(World):
     # This fill_hook ensures that placed items have the same sprite between the first and second quests
     def fill_hook(self, progitempool: list[Item], usefulitempool: list[Item], filleritempool: list[Item],
                   fill_locations: list[Location]):
+        return
         locations_to_fill = {}
         for location in fill_locations:
             if location.player != self.player:
@@ -350,53 +357,55 @@ class TLoZWorld(World):
                 locations_to_fill[location_name][0] = location
 
         # If we don't see both shared locations here, we'll just let normal fill do its job
-        q1_locations_to_fill = [locs[0] for loc_name, locs if locs[0] and locs[1] ]
+        q1_locations_to_fill = [locs[0] for loc_name, locs in locations_to_fill.items() if locs[0] and locs[1] ]
         filling_locations = q1_locations_to_fill.copy()
         state = self.multiworld.get_all_state()
+        # TODO see if we can use more than just the progressive pool
         fill_restrictive(self.multiworld, state, filling_locations, 
                         [*progitempool, *usefulitempool, *filleritempool],
+                        # [*progitempool],
                         allow_partial=True)
         # lists are locations to fill with progression or useful/filler items, respectively
         q2_locations_to_fill = [[], []]
+
         # Clean up item pools after fill. As we're removing placements, if we
         # come across a local placement, we'll also place it in the second quest
         # and lock both locations. Remote items are not locked since mixing up
         # the progression and filler item sprites is a small price to pay to
         # give fill more flexibility
+        # TODO chance for fill to replace that non-locked remote item with a local item?
         for location in q1_locations_to_fill:
             # If the location is still in filling_locations, it wasn't placed!
             if location in filling_locations:
                 continue
             fill_locations.remove(location)
-            q2_location = locations_to_fill[location.name][1]
+            # These item classification flags come from distribute_items_restrictive. 
+            # Checking the flag is faster, but what we're trying to check for is 
+            # "item in progitempool", "item in useful", or "item in filleritempool"
             if location.item.advancement:
-                progitempool.remove(location.item)
-                if location.item.player == self.player:
-                    item = [i for i in progitempool if i.name = "Q2 " + location.item.name][0]
-                    q2_location.place_locked_item(item)
-                    progitempool.remove(item)
-                    location.locked = True
-                else:
-                    q2_locations_to_fill[0].append(q2_location)
+                pool = progitempool
             elif location.item.useful:
-                usefulitempool.remove(location.item)
-                if location.item.player == self.player:
-                    item = [i for i in usefulitempool if i.name = "Q2 " + location.item.name][0]
-                    q2_location.place_locked_item(item)
-                    usefulitempool.remove(item)
-                    location.locked = True
+                pool = usefulitempool
+            else: #implied that location.item in filleritempool
+                pool = filleritempool
+
+            q2_location = locations_to_fill[location.name][1]
+            if location.item.player == self.player:
+                if location.item.name[:3] == "Q2 ":
+                    # Tried placing a Q2 item in the first quest. Find the other item and swap quests
+                    q2_location.place_locked_item(location.item)
+                    location.item = None
+                    item = [i for i in pool if i.name == q2_location.item.name[3:]][0]
+                    location.place_locked_item(item)
                 else:
-                    q2_locations_to_fill[1].append(q2_location)
-            else location.item in filleritempool:
-                filleritempool.remove(location.item)
-                if location.item.player == self.player:
-                    item = [i for i in usefulitempool if i.name = "Q2 " + location.item.name][0]
+                    item = [i for i in pool if i.name == "Q2 " + location.item.name][0]
                     q2_location.place_locked_item(item)
-                    usefulitempool.remove(item)
                     location.locked = True
-                else:
-                    q2_locations_to_fill[1].append(q2_location)
+                pool.remove(item)
+            else:
+                q2_locations_to_fill[0].append(q2_location)
             
+        # Fill these Q2 locations with remote progressive items
         if len(q2_locations_to_fill[0]) > 0:
             filling_locations = q2_locations_to_fill[0].copy()
             fill_restrictive(self.multiworld, state, filling_locations, 
@@ -405,6 +414,7 @@ class TLoZWorld(World):
             for location in q2_locations_to_fill[0]:
                 if location not in filling_locations:
                     fill_locations.remove(location)
+        # Fill these Q2 locations with useful/filler items
         if len(q2_locations_to_fill[1]) > 0:
             filling_locations = q2_locations_to_fill[1].copy()
             fill_restrictive(self.multiworld, state, filling_locations, 
@@ -416,7 +426,7 @@ class TLoZWorld(World):
                 fill_locations.remove(location)
                 if location.item.useful:
                     usefulitempool.remove(location.item)
-                else location.item in filleritempool:
+                else: # location.item in filleritempool
                     filleritempool.remove(location.item)
 
 
@@ -433,7 +443,7 @@ class TLoZWorld(World):
                 placement_dict[location.name + " Classification"] = location.item.classification
         entrance_randomizer_set = {}
         for screen, data in self.entrance_randomizer_set.items():
-            entrance_randomizer_set[screen] = zip(data[1][1], data[2][1])
+            entrance_randomizer_set[screen] = [data[1][1], data[2][1]]
         placement_dict["entrance_randomizer_set"] = entrance_randomizer_set
         return placement_dict
 
@@ -463,7 +473,7 @@ class TLoZWorld(World):
                     prefix = "Q2 " if quests == 2 else ""
                     loc = f"{prefix}Take Any Item {position}"
                     item = self.multiworld.get_location(loc, self.player).item
-                    if take_any_left.player == self.player:
+                    if item.player == self.player:
                         slot_data[quest][loc] = item.code
                     else:
                         slot_data[quest][loc] = -1

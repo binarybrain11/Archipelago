@@ -141,11 +141,11 @@ class TLOZClient(BizHawkClient):
             if (overworld_data[index] & 0x10) > 0:
                 locations_checked.append(Locations.location_table[self.get_name(location)])
         locs = Locations.q2_floor_location_game_offsets_early if self.current_quest == 2 else Locations.floor_location_game_offsets_early
-        for location, index in locs:
+        for location, index in locs.items():
             if (underworld_early_data[index] & 0x10) > 0:
                 locations_checked.append(Locations.location_table[self.get_name(location)])
         locs = Locations.q2_floor_location_game_offsets_late if self.current_quest == 2 else Locations.floor_location_game_offsets_late
-        for location, index in locs:
+        for location, index in locs.items():
             if (underworld_late_data[index] & 0x10) > 0:
                 locations_checked.append(Locations.location_table[self.get_name(location)])
 
@@ -176,7 +176,7 @@ class TLOZClient(BizHawkClient):
         if take_any_caves_checked is None:
             return
         if take_any_caves_checked >= 4:
-            for loc, item_code in ctx.slot_data[self.current_quest]:
+            for loc, item_code in ctx.slot_data[self.current_quest].items():
                 if self.take_any_item_ids[loc] not in ctx.check_locations:
                     locations_checked.append(Locations.location_table[loc])
                     if item_code > -1:
